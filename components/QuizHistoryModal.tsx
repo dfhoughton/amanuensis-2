@@ -1,7 +1,15 @@
 import TabContext from "@mui/lab/TabContext"
 import TabList from "@mui/lab/TabList"
 import TabPanel from "@mui/lab/TabPanel"
-import { Box, Button, Modal, Slider, Stack, Tab, Typography } from "@mui/material"
+import {
+  Box,
+  Button,
+  Modal,
+  Slider,
+  Stack,
+  Tab,
+  Typography,
+} from "@mui/material"
 import React, { useEffect, useState } from "react"
 import { DailyQuiz, Trial, TrialTimes } from "../util/spaced_repetition"
 import { QuizTimeline } from "./QuizTimeline"
@@ -36,7 +44,8 @@ export const QuizHistoryModal: React.FC<QuizHistoryModalProps> = ({
   const [prevInitialTab, setPrevInitialTab] = useState(initialTab)
   const [tab, setTab] = useState<string>(initialTab)
   const [lemmaPixelsPerDay, setLemmPixelsPerDay] = useState(defaultPixelsPerDay)
-  const [glossPixelsPerDay, setGlossPixelsPerDay] = useState(defaultPixelsPerDay)
+  const [glossPixelsPerDay, setGlossPixelsPerDay] =
+    useState(defaultPixelsPerDay)
 
   if (prevInitialTab !== initialTab) {
     setPrevInitialTab(initialTab)
@@ -58,7 +67,10 @@ export const QuizHistoryModal: React.FC<QuizHistoryModalProps> = ({
           }
         }}
       >
-        <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}>
+        <Stack
+          direction="row"
+          sx={{ justifyContent: "space-between", alignItems: "center" }}
+        >
           <Typography variant="h5" component="h2">
             Quiz History
           </Typography>
@@ -135,7 +147,8 @@ const AdjustableQuizHistory: React.FC<AdjustableQuizHistoryProps> = ({
 
   if (times)
     return (
-      <>
+      <Stack sx={{ width: "100%", alignItems: "center", gap: 0 }}>
+        <TimelineHeader text="timeline" />
         <QuizTimeline
           trialTimes={times ?? emptyTrialTimes}
           dotRadius={5}
@@ -146,11 +159,12 @@ const AdjustableQuizHistory: React.FC<AdjustableQuizHistoryProps> = ({
           size="small"
           value={pixelsPerDay}
           onChange={(_e, value) => setPixelsPerDay(value as number)}
-          min={1}
+          min={0.5}
           max={40}
-          step={1}
+          step={0.5}
         />
-      </>
+        <TimelineHeader text="zoom" />
+      </Stack>
     )
   if (inQuiz)
     return (
@@ -167,5 +181,20 @@ const AdjustableQuizHistory: React.FC<AdjustableQuizHistoryProps> = ({
         Add to today's quiz
       </Button>
     </Stack>
+  )
+}
+
+const TimelineHeader: React.FC<{ text: string }> = ({ text }) => {
+  return (
+    <Typography
+      variant="caption"
+      sx={{
+        fontVariantCaps: "small-caps",
+        fontWeight: 800,
+        color: "text.secondary",
+      }}
+    >
+      {text}
+    </Typography>
   )
 }

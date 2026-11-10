@@ -1,5 +1,52 @@
 # Change Log
 
+## 2.2.0 _2026-11-08_
+
+### Major features
+
+- **tag groups** — organize tags into customizable clusters sharing colors and language restrictions
+  - style tags collectively by assigning text and background colors at the tag group level
+  - language inheritance: tags can inherit language restrictions from their group or specify custom language filters
+  - sub-tab navigation in the Tags view to switch between "Tags" and "Groups"
+  - tag group management: create, edit, reorder (drag-and-drop), and merge groups
+  - safe deletion and merging: deleting a group reassigns tags to the default tag group with automatic conflict detection; merging groups combines tags and remaps notes
+  - tags are automatically clustered and sorted by group order, then alphabetically by name
+  - automatic "default" group ensures backwards compatibility for existing tags
+- **quiz history and timeline on notes** — inspect learning history directly from any note
+  - graduation cap icon on the note header reflects trial progress (unquizzed, in-progress, or graduated)
+  - quiz history modal provides separate history views for lemma → gloss and gloss → lemma quizzes
+  - interactive SVG timeline visualizes past trials, hoverable outcome icons, and formatted trial dates
+  - timeline segment tooltips display the exact time interval elapsed between review sessions
+  - zoom slider adjusts timeline granularity (0.5–40 pixels per day)
+  - "Add to today's quiz" action allows queuing an unquizzed card immediately into the current daily quiz
+
+  **_ NOTE _**
+  These changes involve a reinterpretation of recorded times and a change to how times are recorded going forward. This will cause a discontinuity in existing incomplete timelines. This will resolve itself over time. The discontinuity in existing timelines will remain, but it will move into the past and new timelines will be accurate.
+
+### Spaced repetition and quiz improvements
+
+- **deterministic interval fuzzing** — replaced unseeded random jitter with a seeded pseudo-random generator tied to card ID and trial time, ensuring review intervals remain consistent whenever viewed
+- **proportional date fuzzing** — interval jitter scaled proportionally (±8%, at least ±1 day) instead of a fixed day offset to better prevent cards learned together from bunching up
+- **lowered scatter threshold** — jitter now begins at a 3-day interval (down from 2 weeks) and applies to both "ok" and "good" responses while preserving strict interval ordering
+- **accurate quiz progress tallies** — fixed double-counting of outcomes during quiz sessions by counting only the most recent evaluation per card
+- **improved new vs. old card classification** — daily quiz statistics now accurately differentiate new cards from review cards based on prior trial history
+
+### Database and storage
+
+- **Dexie schema upgrade (v2/v3)** — added `tagGroups` table with automatic schema migration that groups existing tags by visual style or assigns them to the default group
+- **database export and import support for tag groups** — full backup preservation of tag groups, with backwards compatibility for backups created on older versions
+- **color normalization** — robust parsing and normalization for hex, rgb, hsl, and named CSS colors, repairing corrupt or non-standard color formats
+
+### Documentation
+
+- **sticky table of contents** — redesigned documentation layout so the navigation sidebar scrolls independently and remains sticky alongside content, removing obsolete jump-to-top links
+
+### Technical
+
+- **Storybook integration** — set up Storybook with isolated UI component stories for `TagChip`, `TagWidget`, `TagGroups`, `QuizTimeline`, and `QuizHistoryModal`
+- **expanded test suite** — added unit tests for tag grouping, color normalization, and tag ordering
+- **dependency upgrades** — updated project dependencies, TypeScript configuration, and ESLint configs
+
 ## 2.1.0 _2026-09-13_
 
 ### Major features
