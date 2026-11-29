@@ -85,7 +85,7 @@ const App: React.FC = () => {
           </TabContext>}
           <Snackbar
             open={!!state.message}
-            autoHideDuration={5000}
+            autoHideDuration={state.messageDuration ?? 5000}
             anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
             onClose={() => {
               dispatch({ action: "message" })

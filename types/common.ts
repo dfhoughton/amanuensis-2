@@ -140,6 +140,7 @@ export type AppState = {
   languageId?: number // do we need this?
   message?: string // triggers the display of a toast
   messageLevel?: MessageLevel // colors the toast
+  messageDuration?: number // how long the toast is displayed
   config?: Configuration
   freeSearch?: FreeFormSearch
   similaritySearch?: SimilaritySearch

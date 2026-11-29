@@ -1063,6 +1063,7 @@ const SearchResultsWidget: React.FC<SearchFormProps> = ({
                                     relations,
                                     message: `${phrase!.lemma
                                       } is now linked to ${p.lemma}`,
+                                    messageDuration: 2500
                                   })
                                 })
                                 .catch(errorHandler(dispatch, "creating relation after clicking link icon"))
