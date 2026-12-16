@@ -276,7 +276,7 @@ export class DailyQuiz {
   // adds proportional randomness (±8%, at least ±1 day) to keep phrases from bunching together
   private addJitter(interval: number, rand: () => number): number {
     const days = Math.round(interval / oneDay)
-    const fuzzRange = Math.max(1, Math.round(days * 0.08))
+    const fuzzRange = Math.max(1, Math.round(days * 0.06))
     let jitter = Math.floor(rand() * (2 * fuzzRange + 1)) - fuzzRange
     if (jitter < 0) jitter = Math.round(jitter / 2) // we shorten intervals less than we lengthen them
     return this.truncateToDay(interval + jitter * oneDay)

@@ -59,7 +59,7 @@ export function matcher(
     chars.unshift(leftBound!)
     chars.push(rightBound!)
   }
-  s = chars.join(fuzzy ? ".*" : "")
+  s = chars.join(fuzzy ? ".*?" : "")
   return new RegExp(s, caseInsensitive ? "i" : "")
 }
 
