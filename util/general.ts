@@ -2,7 +2,7 @@
 
 import isArray from "lodash/isArray"
 import isObject from "lodash/isObject"
-import { wsrx } from "./string"
+import { squish, wsrx } from "./string"
 import { isEqual } from "lodash"
 
 export function uniq<T>(things: T[], by?: (t: T) => any): T[] { // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -36,31 +36,64 @@ export function deepClone<T>(obj: T): T {
   return obj
 }
 
+// for unbound fuzzy matching we use a simple indexOf based matcher guaranteed to match in O(n) time
+const unboundFuzzyMatcher: (chars: string[], caseInsensitive: boolean) => (s: string) => boolean = (chars: string[], caseInsensitive: boolean) => {
+  if (caseInsensitive) {
+    return (s: string) => {
+      s = (squish(s) ?? "").toLocaleLowerCase()
+      let pos = 0
+      for (let i = 0; i < chars.length; i++) {
+        pos = s.indexOf(chars[i], pos)
+        if (pos === -1) return false
+        pos += chars[i].length
+      }
+      return true
+    }
+  }
+  return (s: string) => {
+    s = squish(s) ?? ""
+    let pos = 0
+    for (let i = 0; i < chars.length; i++) {
+      pos = s.indexOf(chars[i], pos)
+      if (pos === -1) return false
+      pos += chars[i].length
+    }
+    return true
+  }
+}
+
 export function matcher(
   s: string,
   wholeWord: boolean,
   fuzzy: boolean,
   caseInsensitive: boolean
-): RegExp {
-  // squish
-  s = s.replace(/^\s+|\s+$/g, "").replace(/\s+/g, " ")
-  if (s.length === 0) return /(?!)/ // the null regex that matches nothing
+): (s: string) => boolean {
+  s = squish(s) ?? ""
+  if (s.length === 0) return (_s: string) => false
 
-  let chars = s.split("")
-  let leftBound, rightBound
-  if (wholeWord) {
-    const left = /\w/.test(chars[0])
-    const right = /\w/.test(chars[chars.length - 1])
-    leftBound = left ? "\\b" : "(?<=s|^)"
-    rightBound = right ? "\\b" : "(?=s|$)"
+  const chars = [...s]
+  if (!wholeWord) {
+    if (fuzzy) {
+      return unboundFuzzyMatcher(
+        caseInsensitive ? [...s.toLocaleLowerCase()] : chars,
+        caseInsensitive
+      )
+    } else {
+      const rx = new RegExp(chars.map(c => wsrx(c)).join(''), caseInsensitive ? 'ui' : 'u')
+      return (s: string) => rx.test(s)
+    }
   }
-  chars = chars.map((c) => wsrx(c)!) // maybe map these to grouped expressions
-  if (wholeWord) {
-    chars.unshift(leftBound!)
-    chars.push(rightBound!)
+  const leftBound = /[\p{L}\p{N}\p{M}_]/u.test(chars[0]) ? "(?<![\\p{L}\\p{N}\\p{M}_])" : "(?<=\\s|^)"
+  const rightBound = /[\p{L}\p{N}\p{M}_]/u.test(chars[chars.length - 1]) ? "(?![\\p{L}\\p{N}\\p{M}_])" : "(?=\\s|$)"
+  const pattern = chars.map(c => wsrx(c, true)!)
+  if (fuzzy) {
+    for (let i = 1; i < pattern.length; i++) {
+      pattern[i] = `[^${pattern[i]}]*?${pattern[i]}`
+    }
   }
-  s = chars.join(fuzzy ? ".*?" : "")
-  return new RegExp(s, caseInsensitive ? "i" : "")
+  s = `${leftBound}${pattern.join('')}${rightBound}`
+  const rx = new RegExp(s, caseInsensitive ? "ui" : "u")
+  return (s: string) => rx.test(squish(s) ?? '')
 }
 
 // create a visual representation of the difference between two objects for debugging

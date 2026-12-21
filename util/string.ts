@@ -6,7 +6,7 @@ import { Language } from "../types/common"
 // strip and condense whitespace
 export function squish(string: string) {
   if (string) {
-    return string.replace(/^\s+|\s+$/g, "").replace(/\s+/g, " ")
+    return string.trim().replace(/\s+/g, " ")
   }
 }
 
@@ -23,10 +23,10 @@ export function reverse(string: string): string {
 // create a pattern to be compiled into a regular expression
 // the pattern matches all characters as given
 // except whitespace characters which can be any string of whitespace
-export function wsrx(s: string): string | undefined {
+export function wsrx(s: string, squished: boolean = false): string | undefined {
   if (!s) return
   const chars: string[] = []
-  for (const c of s.split("")) {
+  for (const c of s) {
     switch (c) {
       case ".":
       case "[":
@@ -45,7 +45,7 @@ export function wsrx(s: string): string | undefined {
         chars.push("\\" + c)
         break
       case " ":
-        chars.push("\\s+")
+        chars.push(squished ? ' ' : "\\s+")
         break
       default:
         chars.push(c)

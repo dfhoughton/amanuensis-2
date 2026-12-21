@@ -23,6 +23,10 @@
   **_ NOTE _**
   These changes involve a reinterpretation of recorded times and a change to how times are recorded going forward. This will cause a discontinuity in existing incomplete timelines. This will resolve itself over time. The discontinuity in existing timelines will remain, but it will move into the past and new timelines will be accurate.
 
+- **search improvements**
+  - fuzzy matching accelerated
+  - better handling of Unicode
+
 ### Spaced repetition and quiz improvements
 
 - **deterministic interval fuzzing** — replaced unseeded random jitter with a seeded pseudo-random generator tied to card ID and trial time, ensuring review intervals remain consistent whenever viewed

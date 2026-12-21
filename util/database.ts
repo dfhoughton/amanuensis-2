@@ -1374,24 +1374,24 @@ export async function phraseSearch(
         : db.phrases.toCollection()
       if (text && /\S/.test(text.text)) {
         const { whole, exact, caseSensitive } = text
-        const rx = matcher(text.text, !!whole, !exact, !caseSensitive)
+        const m = matcher(text.text, !!whole, !exact, !caseSensitive)
         scope = scope.filter((p: Phrase) => {
-          if (rx.test(p.lemma)) return true
-          if (p.note && rx.test(p.note)) return true
-          if (p.elaboration && rx.test(p.elaboration)) return true
+          if (m(p.lemma)) return true
+          if (p.note && m(p.note)) return true
+          if (p.elaboration && m(p.elaboration)) return true
           for (const c of p.citations) {
-            if (rx.test(c.phrase)) return true
-            if (rx.test(c.before)) return true
-            if (rx.test(c.after)) return true
-            if (c.note && rx.test(c.note)) return true
+            if (m(c.phrase)) return true
+            if (m(c.before)) return true
+            if (m(c.after)) return true
+            if (c.note && m(c.note)) return true
           }
           return false
         })
       }
       if (lemma && /\S/.test(lemma.text)) {
         const { whole, exact, caseSensitive } = lemma
-        const rx = matcher(lemma.text, !!whole, !exact, !caseSensitive)
-        scope = scope.filter((p: Phrase) => rx.test(p.lemma))
+        const m = matcher(lemma.text, !!whole, !exact, !caseSensitive)
+        scope = scope.filter((p: Phrase) => m(p.lemma))
       }
       if (tags.length) {
         const tagSet = new Set(tags)
