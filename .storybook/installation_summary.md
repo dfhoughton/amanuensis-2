@@ -9,7 +9,7 @@ This document describes what was set up for Storybook in this repository.
 ### devDependencies (11 new packages - all in devDependencies)
 - Storybook core: `@storybook/react`, `storybook`
 - Vite builder: `@storybook/react-vite`, `@storybook/builder-vite`
-- Addons: `@storybook/addon-essentials`, `@storybook/addon-links`, `@storybook/addon-interactions`, `@storybook/blocks`
+- Addons: `@storybook/addon-essentials`, `@storybook/addon-links`, `@storybook/addon-interactions`
 - Build tools: `vite`, `@vitejs/plugin-react`
 
 ### Configuration Files

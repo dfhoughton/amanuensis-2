@@ -12,6 +12,7 @@ export default tseslint.config(// Ignore patterns
     ignores: [
         'node_modules/**',
         'dist/**',
+        'storybook-static/**',
         '_site/**',
         '.jekyll-cache/**',
         'build/**',

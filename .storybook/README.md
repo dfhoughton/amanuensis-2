@@ -19,7 +19,6 @@ Storybook is now configured for developing Amanuensis components in isolation.
 - `@storybook/addon-essentials` - Core addons (controls, actions, docs)
 - `@storybook/addon-links` - Link between stories
 - `@storybook/addon-interactions` - Test user interactions
-- `@storybook/blocks` - Documentation blocks
 - `vite` - Fast build tool
 - `@vitejs/plugin-react` - React plugin for Vite
 
