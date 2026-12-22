@@ -1,4 +1,4 @@
-import { Citation } from "./types/common"
+import type { Citation } from "./types/common"
 import { magicUrl } from "./util/magic_url"
 import { squish } from "./util/string"
 import {
@@ -120,52 +120,53 @@ function getTitle(): string {
   return ""
 }
 
-chrome.runtime.onMessage.addListener(function (
-  request: MessageFromBackgroundToContent,
-  _sender,
-  sendResponse: (response: MessageFromContentToBackground) => void
-) {
-  switch (request.action) {
-    case "goto":
-      {
+browser.runtime.onMessage.addListener(
+  async (
+    request: MessageFromBackgroundToContent,
+  ): Promise<MessageFromContentToBackground> => {
+    switch (request.action) {
+      case "goto": {
         const { citation } = request
         const magic = magicUrl(citation)
         if (magic) {
-          sendResponse({ action: "goingTo", url: magic })
           window.location.assign(magic)
-        } else {
-          sendResponse({ action: "error", message: "received no URL" })
+          return { action: "goingTo", url: magic }
         }
+        return { action: "error", message: "received no URL" }
       }
-      break
-    case "help": // load documentation into current tab
-      {
+      case "help": { // load documentation into current tab
         const { anchor } = request
-        window.location.assign(`${amanuensisUrl}${anchor ? `#${anchor}` : ""}`)
+        const url = `${amanuensisUrl}${anchor ? `#${anchor}` : ""}`
+        window.location.assign(url)
+        return { action: "goingTo", url }
       }
-      break
-    case "getSelection":
-      {
+      case "getSelection": {
         const selection = wrapSelection()
         if (selection) {
           selection.title = getTitle()
           selection.url = document.URL
-          sendResponse({ action: "selection", selection })
-        } else {
-          sendResponse({ action: "noSelection", url: window.location.href })
+          return { action: "selection", selection }
         }
+        return { action: "noSelection", url: window.location.href }
       }
-      break
-    default:
-      throw { message: "unexpected request", request }
-  }
-  return true
-})
+      default:
+        return {
+          action: "error",
+          message: `unexpected request: ${JSON.stringify(request)}`,
+        }
+    }
+  },
+)
 
 // tell background we're ready
-chrome.runtime.sendMessage({ action: "open" }, (response) =>
-  console.log("Amanuensis received this confirmation", response)
-)
+browser.runtime
+  .sendMessage({ action: "open" })
+  .then((response) =>
+    console.log("Amanuensis received this confirmation", response),
+  )
+  .catch((error) =>
+    console.error("Amanuensis could not check in with the background", error),
+  )
 
 // leave a calling card in the console
 console.log('Amanuensis is ready on this page', amanuensisUrl)

@@ -14,6 +14,7 @@ import {
 } from "../types/common"
 import { setConfiguration } from "./database"
 import { deepClone } from "./general"
+import { sendMessageToActiveTab } from "./extension"
 import {
   defaultDistanceMetric,
   defaultMaxSimilarPhrases,
@@ -117,19 +118,11 @@ export function reducer(state: AppState, action: Action): AppState {
     }
     case "select":
       ; (async () => {
-        const [tab] = await chrome.tabs.query({
-          active: true,
-          lastFocusedWindow: true,
-        })
-        if (tab.id) {
-          chrome.tabs.sendMessage(tab.id, action, (response) =>
-            console.log(
-              "response from content script to select action",
-              response,
-            ),
-          )
-        } else {
-          console.error("could not send tab to handle action", action)
+        try {
+          const response = await sendMessageToActiveTab(action)
+          console.log("response from content script to select action", response)
+        } catch (error) {
+          console.error("could not send tab to handle action", action, error)
         }
       })()
       return state

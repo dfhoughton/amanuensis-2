@@ -15,12 +15,22 @@ More detailed documentation can be found at https://dfhoughton.github.io/amanuen
 
 ## Installation
 
-Eventually Amanuensis will be in the Chrome extension store again. In the meantime, you will need to install it
-as I do as I develop it.
+Development builds are written to `dist/chrome`, `dist/firefox`, and `dist/safari`. Chrome requires version 148 or
+later; Firefox requires version 140 or later on desktop. Safari uses the macOS Xcode project in `safari/`.
+See [the cross-browser development and deployment guide](docs/deployment.md) for loading, testing, packaging, and
+store-submission instructions.
 
 ## For Developers
 
-Note that everything gets packaged up by `scripts/build.sh` and put in a `dist` directory.
+```sh
+npm install --legacy-peer-deps
+npm run build:all
+npm test
+```
+
+Use `npm run build:chrome`, `npm run build:firefox`, or `npm run build:safari` for one target. The `release:*`
+commands create minified packages in `artifacts/`; they do not upload anything to a store. Safari's generated web
+resources are refreshed with `npm run safari:sync` after `npm run build:safari`.
 
 ## Dedication
 

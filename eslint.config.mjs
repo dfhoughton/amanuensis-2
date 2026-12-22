@@ -16,6 +16,8 @@ export default tseslint.config(// Ignore patterns
         '_site/**',
         '.jekyll-cache/**',
         'build/**',
+        'artifacts/**',
+        'safari/**',
         '*.config.js',
         '*.config.mjs',
     ],
@@ -23,7 +25,7 @@ export default tseslint.config(// Ignore patterns
 js.configs.recommended, // TypeScript configuration
 ...tseslint.configs.recommended, // React and React Hooks configuration
 {
-    files: ['**/*.{js,jsx,ts,tsx}'],
+    files: ['**/*.{js,jsx,mjs,ts,tsx}'],
     plugins: {
         react: reactPlugin,
         'react-hooks': reactHooksPlugin,
@@ -42,8 +44,8 @@ js.configs.recommended, // TypeScript configuration
             navigator: 'readonly',
             console: 'readonly',
 
-            // Chrome extension globals
-            chrome: 'readonly',
+            // WebExtension globals
+            browser: 'readonly',
 
             // Node/build globals
             process: 'readonly',

@@ -28,6 +28,7 @@ import {
   UrlSearch,
 } from "../types/common"
 import { Action, errorHandler, selectCitation } from "../util/reducer"
+import { sendMessageToActiveTab } from "../util/extension"
 import debounce from "lodash/debounce"
 import {
   Save,
@@ -982,49 +983,27 @@ const CitationLink: React.FC<CitationLinkProps> = ({
   const linkHandler = () => {
     if (url) {
       ; (async () => {
-        let [tab] = await chrome.tabs.query({
-          active: true,
-          lastFocusedWindow: true,
-        })
-        if (tab === undefined) {
-          // try a different query
-          const tabs = await chrome.tabs.query({
-            active: true,
-            currentWindow: true,
-          })
-          if (tabs.length === 1) tab = tabs[0]
-        }
-        if (tab?.id) {
-          if (citation.url) {
-            const url = citation.url
-            chrome.tabs.sendMessage(
-              tab.id,
-              {
-                action: "goto",
-                citation: citation,
-              },
-              (_response) => {
-                if (!dontRepeatSearch) {
-                  phrasesOnPage({ url })
-                    .then((searchResults) => {
-                      dispatch({
-                        action: "urlSearch",
-                        search: { url },
-                        searchResults,
-                      })
-                    })
-                    .catch(
-                      errorHandler(
-                        dispatch,
-                        "searching for phrases on page after clicking citation link",
-                      ),
-                    )
-                }
-              },
-            )
+        if (citation.url) {
+          const url = citation.url
+          try {
+            await sendMessageToActiveTab({
+              action: "goto",
+              citation,
+            })
+            if (!dontRepeatSearch) {
+              const searchResults = await phrasesOnPage({ url })
+              dispatch({
+                action: "urlSearch",
+                search: { url },
+                searchResults,
+              })
+            }
+          } catch (error) {
+            errorHandler(
+              dispatch,
+              "searching for phrases on page after clicking citation link",
+            )(error)
           }
-        } else {
-          console.error("could not find tab for citation", citation)
         }
       })()
       dispatch({ action: "goto", phrase, citationIndex: i })

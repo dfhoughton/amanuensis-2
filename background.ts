@@ -1,4 +1,6 @@
 import { citationToPhrase } from "./util/database"
+import { getActiveTab } from "./util/extension"
+import { detectLocale } from "./util/locale"
 import { cleanUrl } from "./util/magic_url"
 import {
   MessageFromBackgroundToContent,
@@ -7,112 +9,113 @@ import {
   MessageFromPopupToBackground,
 } from "./util/switchboard"
 
-function sendToContent(
-  msg: MessageFromBackgroundToContent,
-  sendResponse: (m: MessageFromBackgroundToPopup) => void
-) {
-  chrome.tabs.query({ active: true, lastFocusedWindow: true }).then((tabs) => {
-    if (tabs.length) {
-      const tab = tabs.find((t) => t.id && t.url) ?? tabs[0]
-      chrome.tabs.sendMessage(
-        tab.id!,
-        msg,
-        (m: MessageFromContentToBackground) => {
-          if (m == null) return // we get a null message in the extensions manager; we may other places as well
-          switch (m.action) {
-            case "noSelection":
-            case "phraseSelected":
-              sendResponse(m)
-              break
-            case "selection": {
-              const { selection } = m
-              selection.title = selection.title || tab.title
-              selection.url = cleanUrl(selection.url || tab.url || "")
-              const text = `${selection.before}${selection.phrase}${selection.after}`
-              chrome.i18n
-                .detectLanguage(text)
-                .then((rv) => {
-                  const locale = rv.languages.sort(
-                    (a, b) => b.percentage - a.percentage
-                  )[0].language
-                  citationToPhrase(selection, locale)
-                    .then((phrase) => {
-                      sendResponse({ action: "phraseSelected", phrase })
-                    })
-                    .catch((e) => {
-                      console.error(
-                        "trouble getting citations for phrase",
-                        e
-                      )
-                      sendResponse({ action: "error", message: e.message })
-                    })
-                })
-                .catch((e) => {
-                  console.error('failed to obtain selected phrase', e)
-                  sendResponse({ action: "error", message: e.message })
-                })
-              break
-            }
-            default:
-              sendResponse({
-                action: "error",
-                message: `We do not yet handle content action ${m.action}.`,
-              })
-          }
-        }
-      )
-    } else {
-      sendResponse({ action: "error", message: "No active tab." })
-    }
-  })
-}
-function sendToPopup(
-  msg: MessageFromBackgroundToPopup,
-  sendResponse: (m: MessageFromBackgroundToContent) => void
-) {
-  chrome.runtime.sendMessage(msg, sendResponse)
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
 }
 
-function handlePopupMessage(
-  msg: MessageFromPopupToBackground,
-  sendResponse: (m: MessageFromBackgroundToPopup) => void
-) {
-  switch (msg.action) {
-    case "open":
-      sendToContent({ action: "getSelection" }, sendResponse)
-      break
-    case "help":
-    case "goto":
-      sendToContent(msg, sendResponse)
-      break
+async function sendToContent(
+  msg: MessageFromBackgroundToContent,
+): Promise<MessageFromBackgroundToPopup | undefined> {
+  const tab = await getActiveTab()
+  if (tab?.id === undefined) {
+    return { action: "error", message: "No active tab." }
+  }
+
+  const message = (await browser.tabs.sendMessage(tab.id, msg)) as
+    | MessageFromContentToBackground
+    | null
+    | undefined
+  if (message == null) return undefined
+
+  switch (message.action) {
+    case "noSelection":
+    case "phraseSelected":
+    case "goingTo":
+    case "error":
+      return message
+    case "selection": {
+      try {
+        const { selection } = message
+        selection.title = selection.title || tab.title
+        selection.url = cleanUrl(selection.url || tab.url || "")
+        const text = `${selection.before}${selection.phrase}${selection.after}`
+        const locale = await detectLocale(text)
+        const phrase = await citationToPhrase(selection, locale)
+        return { action: "phraseSelected", phrase }
+      } catch (error) {
+        console.error("trouble getting citations for phrase", error)
+        return { action: "error", message: errorMessage(error) }
+      }
+    }
     default:
-      console.error("could not handle popup action action", msg)
+      return {
+        action: "error",
+        message: `We do not yet handle content action ${message.action}.`,
+      }
   }
 }
 
-function handleContentMessage(
-  msg: MessageFromContentToBackground,
-  contentResponseSender: (m: MessageFromBackgroundToContent) => void
-) {
+async function sendToPopup(
+  msg: MessageFromBackgroundToPopup,
+): Promise<unknown> {
+  try {
+    return await browser.runtime.sendMessage(msg)
+  } catch (error) {
+    // The popup is commonly closed when a content script checks in.
+    console.log("no popup available for background message", error)
+    return undefined
+  }
+}
+
+async function handlePopupMessage(
+  msg: MessageFromPopupToBackground,
+): Promise<MessageFromBackgroundToPopup | undefined> {
   switch (msg.action) {
     case "open":
-      // this should be a reload, but send back the active URL to confirm it's what the popup expects
+      return sendToContent({ action: "getSelection" })
+    case "help":
+    case "goto":
+      return sendToContent(msg)
+    default:
+      console.error("could not handle popup action", msg)
+      return {
+        action: "error",
+        message: `Could not handle popup action ${JSON.stringify(msg)}.`,
+      }
+  }
+}
+
+async function handleContentMessage(
+  msg: MessageFromContentToBackground,
+): Promise<unknown> {
+  switch (msg.action) {
+    case "open":
+      // This should be a reload, but send back the active URL to confirm it
+      // is what the popup expects.
       console.log("a tab just checked in!")
-      contentResponseSender({ action: "welcome" })
-      break
+      return { action: "welcome" }
     case "noSelection":
     case "goingTo":
     case "error":
-      sendToPopup(msg, contentResponseSender)
-      break
+      return sendToPopup(msg)
+    default:
+      return undefined
   }
 }
 
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (sender.tab) {
-    handleContentMessage(message, sendResponse)
-  } else {
-    handlePopupMessage(message, sendResponse)
-  }
-  return true
-})
+type IncomingMessage =
+  | MessageFromPopupToBackground
+  | MessageFromContentToBackground
+
+browser.runtime.onMessage.addListener(
+  (message: IncomingMessage, sender) => {
+    const response = sender.tab
+      ? handleContentMessage(message as MessageFromContentToBackground)
+      : handlePopupMessage(message as MessageFromPopupToBackground)
+
+    return response.catch((error: unknown) => {
+      console.error("could not handle extension message", error)
+      return { action: "error", message: errorMessage(error) }
+    })
+  },
+)

@@ -19,5 +19,23 @@ export default {
         },
       },
     ],
+    "^.+\\.js$": [
+      "ts-jest",
+      {
+        tsconfig: {
+          target: "ES2022",
+          module: "CommonJS",
+          allowJs: true,
+          esModuleInterop: true,
+        },
+      },
+    ],
   },
+  testPathIgnorePatterns: [
+    "/node_modules/",
+    "/scripts/__tests__/", // Run these with Node's test runner via test:scripts.
+  ],
+  transformIgnorePatterns: [
+    "/node_modules/(?!(franc|iso-639-3|trigram-utils|n-gram|collapse-white-space)/)",
+  ],
 }

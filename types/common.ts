@@ -25,7 +25,7 @@ export interface Citation {
   tags?: number[] // foreign keys into the tags table
   title?: string
   url?: string
-  locale?: string // the locale provided by Chrome for this particular citation
+  locale?: string // the locale provided by the browser for this particular citation
   canonical?: boolean
 }
 
@@ -177,7 +177,7 @@ export type Language = {
   id?: number
   name: string
   locale?: string // the expected locale for this language
-  // the keys are the two-letter locale identifiers Chrome may identify this language by
+  // the keys are the two-letter locale identifiers a browser may identify this language by
   // the values are the number of citations for the given language with this locale
   locales: Record<string, number>
   // ordered list of strings to use for normalization before similarity comparison

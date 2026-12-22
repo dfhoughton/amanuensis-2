@@ -43,5 +43,7 @@ export type MessageFromContentToBackground =
 
 export type MessageFromPopupToBackground =
   | { action: "open" }
-  | { action: "goto"; citation: Citation }
-  | { action: "help"; anchor?: string } // load amanuensis github page into active tab
+  | Extract<
+      MessageFromBackgroundToContent,
+      { action: "goto" | "help" }
+    >

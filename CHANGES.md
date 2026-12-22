@@ -1,5 +1,14 @@
 # Change Log
 
+## Unreleased
+
+### Build and deployment
+
+- **cross-browser extension workflow** — shared `browser.*` promise APIs with target-specific Chrome, Firefox, and macOS Safari manifests and builds
+- **reproducible release packages** — target/version-checked ZIPs, Firefox source archives, and deterministic timestamps
+- **Safari packaging and deployment documentation** — Xcode resource/version synchronization plus store-specific instructions in `docs/deployment.md`
+- **Safari language-detection fallback** — bundled detection with ISO macrolanguage mappings when the native API is unavailable
+
 ## 2.2.0 _2026-12-21_
 
 ### Major features

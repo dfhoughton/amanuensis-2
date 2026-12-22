@@ -1,106 +1,102 @@
-/* eslint-disable no-undef */ // to silence warnings about console and process
+import * as esbuild from "esbuild"
+import { transformAsync } from "@babel/core"
+import reactCompiler from "babel-plugin-react-compiler"
+import * as fs from "fs"
+import * as path from "path"
+import { fileURLToPath } from "url"
 
-import * as esbuild from 'esbuild'
-import { transformAsync } from '@babel/core'
-import reactCompiler from 'babel-plugin-react-compiler'
-import * as fs from 'fs'
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 
-// Get build arguments from environment
-const buildArg = process.env.BUILD_ARG || ''
-const isMinify = buildArg.includes('--minify')
-const isSourcemap = buildArg.includes('--sourcemap')
+// Safari and Firefox do not need Chrome's newest language target. The
+// extension's minimum browser versions are documented in docs/deployment.md.
+export const targetByBrowser = {
+  chrome: "es2024",
+  firefox: "es2022",
+  safari: "es2022",
+}
 
-/**
- * esbuild plugin to integrate the React Compiler
- * This transforms React components using the React Compiler before bundling
- */
-const reactCompilerPlugin = {
-    name: 'react-compiler',
+/** Integrate React Compiler before esbuild bundles TSX entry points. */
+function reactCompilerPlugin(development) {
+  return {
+    name: "react-compiler",
     setup(build) {
-        // Only process .tsx and .jsx files
-        build.onLoad({ filter: /\.(tsx|jsx)$/ }, async (args) => {
-            const source = await fs.promises.readFile(args.path, 'utf8')
-
-            try {
-                const result = await transformAsync(source, {
-                    filename: args.path,
-                    presets: [
-                        // TypeScript preset must come first to strip types
-                        ['@babel/preset-typescript', {
-                            isTSX: true,
-                            allExtensions: true
-                        }],
-                        // React preset to handle JSX
-                        ['@babel/preset-react', {
-                            runtime: 'automatic', // Use the new JSX transform
-                            development: !isMinify,
-                        }],
-                    ],
-                    plugins: [
-                        // React Compiler runs after presets
-                        reactCompiler,
-                    ],
-                    sourceMaps: true,
-                })
-
-                if (!result || !result.code) {
-                    return { contents: source, loader: 'tsx' }
-                }
-
-                return {
-                    contents: result.code,
-                    loader: 'js', // Output is now plain JS after Babel transformation
-                }
-            } catch (error) {
-                // If React Compiler fails, fall back to original source
-                console.warn(`React Compiler failed for ${args.path}:`, error.message)
-                return { contents: source, loader: 'tsx' }
-            }
-        })
+      build.onLoad({ filter: /\.(tsx|jsx)$/ }, async (args) => {
+        const source = await fs.promises.readFile(args.path, "utf8")
+        try {
+          const result = await transformAsync(source, {
+            filename: args.path,
+            presets: [
+              ["@babel/preset-typescript", {
+                isTSX: true,
+                allExtensions: true,
+              }],
+              ["@babel/preset-react", {
+                runtime: "automatic",
+                development,
+              }],
+            ],
+            plugins: [reactCompiler],
+            sourceMaps: true,
+          })
+          if (!result?.code) return { contents: source, loader: "tsx" }
+          return { contents: result.code, loader: "js" }
+        } catch (error) {
+          console.warn(`React Compiler failed for ${args.path}:`, error.message)
+          return { contents: source, loader: "tsx" }
+        }
+      })
     },
+  }
 }
 
-
-const target = 'es2024'
-
-
-const commonConfig = {
+/** Build the three extension entry points into one target directory. */
+export async function buildScripts({
+  browser = "chrome",
+  outDir,
+  release = false,
+  sourcemap = release ? false : "inline",
+}) {
+  if (!outDir) throw new Error("outDir is required")
+  const commonConfig = {
     bundle: true,
-    target,
-    minify: isMinify,
-    sourcemap: isSourcemap ? 'inline' : false,
-    treeShaking: isMinify,
-    plugins: [reactCompilerPlugin],
+    platform: "browser",
+    target: targetByBrowser[browser] ?? "es2022",
+    minify: release,
+    sourcemap,
+    treeShaking: release,
+    plugins: [reactCompilerPlugin(!release)],
+  }
+  const entries = {
+    content: "content.ts",
+    background: "background.ts",
+    foreground: "foreground.tsx",
+  }
+
+  await Promise.all(
+    Object.entries(entries).map(([name, entry]) =>
+      esbuild.build({
+        ...commonConfig,
+        entryPoints: [path.join(rootDir, entry)],
+        outfile: path.join(outDir, `${name}.js`),
+      })
+    ),
+  )
 }
 
-// Build all three entry points
-async function build() {
-    console.log('Building extension with React Compiler...')
-
-    try {
-        await Promise.all([
-            esbuild.build({
-                ...commonConfig,
-                entryPoints: ['content.ts'],
-                outfile: 'dist/content.js',
-            }),
-            esbuild.build({
-                ...commonConfig,
-                entryPoints: ['background.ts'],
-                outfile: 'dist/background.js',
-            }),
-            esbuild.build({
-                ...commonConfig,
-                entryPoints: ['foreground.tsx'],
-                outfile: 'dist/foreground.js',
-            }),
-        ])
-
-        console.log('Build complete!')
-    } catch (error) {
-        console.error('Build failed:', error)
-        process.exit(1)
-    }
+// Keep the old direct `node scripts/esbuild.config.mjs` invocation useful for
+// developers who used it before the target-aware build script was introduced.
+const isMain = process.argv[1] &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+if (isMain) {
+  const buildArg = process.env.BUILD_ARG ?? ""
+  const release = buildArg.includes("--minify")
+  buildScripts({
+    browser: "chrome",
+    outDir: path.join(rootDir, "dist"),
+    release,
+    sourcemap: buildArg.includes("--sourcemap") ? "inline" : false,
+  }).catch((error) => {
+    console.error("Build failed:", error)
+    process.exitCode = 1
+  })
 }
-
-build()

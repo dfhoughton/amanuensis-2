@@ -1,6 +1,7 @@
 import HelpOutlineIcon from "@mui/icons-material/HelpOutlineOutlined"
 import { Link, Tooltip } from "@mui/material"
 import React from "react"
+import { sendMessageToActiveTab } from "../util/extension"
 
 export type HelpLinkProps = {
   anchor: string
@@ -12,23 +13,10 @@ export const HelpLink: React.FC<HelpLinkProps> = ({ anchor, title }) => {
     <Link
       sx={{ cursor: "pointer" }}
       onClick={async () => {
-        let [tab] = await chrome.tabs.query({
-          active: true,
-          lastFocusedWindow: true,
-        })
-        if (tab === undefined) {
-          // try a different query
-          const tabs = await chrome.tabs.query({
-            active: true,
-            currentWindow: true,
-          })
-          if (tabs.length === 1) tab = tabs[0]
-        }
-        if (tab?.id) {
-          chrome.tabs.sendMessage(tab.id, {
-            action: "help",
-            anchor,
-          })
+        try {
+          await sendMessageToActiveTab({ action: "help", anchor })
+        } catch (error) {
+          console.error("could not open Amanuensis documentation", error)
         }
       }}
     >
