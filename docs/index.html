@@ -158,7 +158,9 @@
 
       /* so figures aren't separated too far from their sections */
       h2,
-      h3 {
+      h3,
+      h4,
+      .clear {
         clear: both;
       }
     }
@@ -628,6 +630,70 @@
           I have developed this code in OS X, where this key sequence is
           available.
         </p>
+        <h4 id="history">quiz history</h4>
+        <figure id="history-figure">
+          <img src="images/history.png" alt="the parts of the quiz history modal" />
+          <figcaption>
+            The quiz history of <i>rahoitus</i>: 1) lemma tab; 2) gloss tab; 3) timeline; 4) zoom
+          </figcaption>
+        </figure>
+        <p>
+          Between the save icon and the language icon there is a mortarboard hat. This is element 3 in <a
+            href="#note-figure">the note</a>. If you click this it will open the quiz history modal, <a
+            href="#history-figure">see figure</a>, which shows your successes and failures in the <a href="#quiz">timed
+            repetition quiz</a> for this
+          note.
+        </p>
+        <p>
+          Because there are two spaced-repetition quizzes, one from lemmas to glosses and another from glosses to
+          lemmas, each note has two quiz histories, each under its own tab.
+        </p>
+        <p>
+          If you have ever faced the note in the quiz and rated your success, there will be a timeline. The timeline
+          shows these trials as dots. The distance between the dots is proportional to the time elapsed. The bar is
+          solid for short intervals and dashed for long. If you hover over the bar it will display the interval length,
+          <a href="#quiz-interval-figure">hovering</a>. If you hover over a dot on the timeline, it will show you the
+          date and outcome of that trial, <a href="#history-figure">first figure</a>. The dots are color-coded: green
+          for success, red for failure, and blue for mediocre outcomes.
+        </p>
+        <figure id="quiz-interval-figure">
+          <img src="images/quiz-interval-hover.png"
+            alt="hovering over an interval between dots on the timeline reveals the time elapsed between them" />
+          <figcaption>
+            Showing the time elapsed between trials.
+          </figcaption>
+        </figure>
+        <p>
+          As you can see in <a href="#quiz-interval-figure">the hovering figure</a>, a few trials in the timeline will
+          be too long to fit in the modal. You can horizontally scroll to see the parts of the timeline off the page.
+          You can also use the zoom widget, 4 in <a href="#history-figure">first figure</a>, to shrink or expand the
+          space between points.
+        </p>
+        <p>
+          If you've never faced a quiz for a note, the mortarboard will appear blue, <a href="#untested-note-figure">see
+            figure</a>. Otherwise it is red.
+        </p>
+        <figure id="untested-note-figure">
+          <img src="images/untested-note.png"
+            alt="The mortarboard icon is blue if you've never faced a quiz for the note." />
+          <figcaption>
+            Mortarboard for note without quiz history.
+          </figcaption>
+        </figure>
+        <p>
+          If the note has no quiz history, instead of a timeline you will see a button offering to add the note to the
+          relevant quiz, <a href="#add-to-quiz-figure">first figure</a>. This will add the note only to the current quiz
+          and only after everything already scheduled, including some number of new notes. If you complete the quiz,
+          this note will now be scheduled for further quizzes. If not, it will not appear on the next day's quiz unless
+          it is chosen randomly to be in the new batch or you again add it manually.
+        </p>
+        <figure id="add-to-quiz-figure">
+          <img src="images/add-to-quiz.png"
+            alt="If there is no timeline, you can opt to add the note to the current quiz." />
+          <figcaption>
+            If there is no timeline, you can opt to add the note to the current quiz.
+          </figcaption>
+        </figure>
         <h4>language</h4>
         <p>
           Amanuensis uses a Chrome API to guess the language of a particular
@@ -667,11 +733,11 @@
           and language on one side and the gloss and tags on the other. Any
           elaboration is excluded.
         </p>
+        <h4>tags</h4>
         <figure id="tag-figure">
           <img src="images/tag.png" alt="a tag with its tooltip" style="max-width: 150px" />
           <figcaption>A tag with its tooltip</figcaption>
         </figure>
-        <h4>tags</h4>
         <p>
           <a href="#tags">Tags</a> (<a href="#tag-figure">see figure</a>)
           represent frequently occurring, important bits of information. If you
@@ -679,6 +745,7 @@
           tooltip. Click in the tag element, the area holding all the tags,
           element 7 in <a href="#note-figure">the figure</a>, to add a tag.
         </p>
+        <h4>links</h4>
         <figure id="link-figure">
           <img src="images/link.png" alt="how to link one note to another" />
           <figcaption>
@@ -688,7 +755,6 @@
             linked.
           </figcaption>
         </figure>
-        <h4>links</h4>
         <p>
           Links connect one note to another. In the example shown in
           <a href="#note-figure">the figure</a>, the motivation for linking the
@@ -715,6 +781,7 @@
           link <i>to the current note</i>, the note currently displayed in the
           note tab.
         </p>
+        <h4>citations</h4>
         <figure id="citation-figure">
           <img src="images/citations.png" alt="parts of the citations section of a note" />
           <figcaption>
@@ -724,7 +791,6 @@
             citation not currently displayed
           </figcaption>
         </figure>
-        <h4>citations</h4>
         <p>
           Every note has at least one citation. A citation is a use of the
           note's lemma in context. Quite likely until you have been using
@@ -862,6 +928,7 @@
           now the current note, the note to which other notes displayed in the
           dictionary may be merged or linked.
         </p>
+        <h4>free-form search</h4>
         <figure id="search-figure">
           <img src="images/search.png" alt="the free search form" />
           <figcaption>
@@ -869,7 +936,6 @@
             5) fuzzy match; 6) case-insensitive; 7) sort order; 8) clear form
           </figcaption>
         </figure>
-        <h4>free-form search</h4>
         <p>
           The search tab labeled simply "search" is the most flexible, and
           consequently the most complex. See
@@ -922,6 +988,7 @@
           last sort order, by time of last update
           descending, to find where I left off when last using Amanuensis.
         </p>
+        <h4 id="similar">similar phrase</h4>
         <figure id="similar-figure">
           <img src="images/similar.png" alt="form for search for similar phrases" />
           <figcaption>
@@ -929,7 +996,6 @@
             similarity metric
           </figcaption>
         </figure>
-        <h4 id="similar">similar phrase</h4>
         <p>
           The same phrase may have different forms &mdash; <i>cat</i> and
           <i>cats</i>, for example. It may appear as part of another word
@@ -1010,13 +1076,13 @@
           <a href="#max-similars"
             title="how to configure the maximum number of similar phrases displayed">configurable</a>.
         </p>
+        <h4 id="citations-on-page-tab">citations on page</h4>
         <figure id="on-page-figure">
           <img src="images/on-page.png" alt="form for searching for notes at a given URL" />
           <figcaption>
             To search for the citations on a page, you search by URL.
           </figcaption>
         </figure>
-        <h4 id="citations-on-page-tab">citations on page</h4>
         <p>
           The form to find citations on a given page is the simplest (<a href="#on-page-figure">the figure</a>). The
           "page" in this case is just the URL, so the only field in the
@@ -1051,6 +1117,13 @@
           Trials bear this theory out. The remaining problem, then, is
           predicting when a memory will fade &mdash; how much space one should
           allow before repetition.
+          <span class="fn">The pattern I observed in Anki was that the length between trials grew by a constant factor,
+            so for example, 1 week, then 2, then 4, then 8... I've modified this slightly. There's a maximum bad
+            interval, the interval
+            you get when you rate your performance as bad, and the mediocre and good intervals are multiples of
+            this. Because there's a maximum bad interval, there's a maximum good interval as well. Also, a certain
+            amount of randomness is added to the intervals on top of this to keep notes from the same text from bunching
+            up.</span>
         </p>
         <p>
           <b>Disclaimer</b>: I have not made a deep study of this problem.
@@ -1510,11 +1583,6 @@
           <a href="https://react.dev/">React</a> while writing this code.
         </p>
         <h2>Dedication</h2>
-        <figure id="oofla-figure" style="max-width: 250px">
-          <img src="images/oofla_cover.png"
-            alt='the cover of the book in which Jude wrote "The adventures of Oofla the Gloofoo"' />
-          <figcaption>The source of Amanuensis's logo.</figcaption>
-        </figure>
         <p>
           Amanuensis, like most of my projects, is dedicated to my son Jude, who
           died on February 1st, 2023. He was a better programmer and a better,
@@ -1524,6 +1592,11 @@
           <a href="https://github.com/TurkeyMcMac" title="Jude's github repositories">TurkeyMcMac</a>.
         </p>
         <h3 id="oofla">Oofla the Gloofoo</h3>
+        <figure id="oofla-figure" style="max-width: 250px">
+          <img src="images/oofla_cover.png"
+            alt='the cover of the book in which Jude wrote "The adventures of Oofla the Gloofoo"' />
+          <figcaption>The source of Amanuensis's logo.</figcaption>
+        </figure>
         <p>
           In elementary school, Jude wrote the story of Oofla the Gloofoo (<a href="#oofla-figure">the figure</a>). He
           did
