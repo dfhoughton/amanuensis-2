@@ -901,8 +901,11 @@ const SearchResultsWidget: React.FC<SearchFormProps> = ({
         <Stack
           direction="row"
           spacing={0.5}
-          flexWrap="nowrap"
-          sx={{ width: "100%", justifyContent: "space-between" }}
+          sx={{
+            width: "100%",
+            justifyContent: "space-between",
+            flexWrap: "nowrap",
+          }}
         >
           <Pagination
             page={page}
@@ -1209,10 +1212,10 @@ const MergeModal: React.FC<MergeModalProps> = ({
               spacing={0.5}
               sx={{ width: "100%" }}
             >
-              <Grid width={1} sx={{ textAlign: "center" }}>
+              <Grid size={1} sx={{ textAlign: "center" }}>
                 <i>{from.lemma}</i>
               </Grid>
-              <Grid width={1} sx={{ textAlign: "center" }}>
+              <Grid size={1} sx={{ textAlign: "center" }}>
                 <i>{to?.lemma}</i>
               </Grid>
             </Grid>
@@ -1247,7 +1250,7 @@ const MergeModal: React.FC<MergeModalProps> = ({
                 spacing={0.5}
                 sx={{ width: "100%" }}
               >
-                <Grid width={1}>
+                <Grid size={1}>
                   <Box>
                     {!!tags?.length && from.tags?.map((t) => {
                       const tag = tags.find((tag) => tag.id === t)!
@@ -1279,7 +1282,7 @@ const MergeModal: React.FC<MergeModalProps> = ({
                     })}
                   </Box>
                 </Grid>
-                <Grid width={1}>
+                <Grid size={1}>
                   <Box>
                     {!!tags?.length && merged.tags!.map((t) => {
                       const tag = tags.find((tag) => tag.id === t)!
@@ -1368,7 +1371,7 @@ const ComparisonWidget: React.FC<ComparisonWidgetProps> = ({
       wrap="nowrap"
       sx={{ width: "100%" }}
     >
-      <Grid width={1}>
+      <Grid size={1}>
         <TextField
           fullWidth
           label={label}
@@ -1379,7 +1382,7 @@ const ComparisonWidget: React.FC<ComparisonWidgetProps> = ({
           disabled
         />
       </Grid>
-      <Grid width={1}>
+      <Grid size={1}>
         <TextField
           fullWidth
           label={label}

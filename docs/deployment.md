@@ -8,7 +8,7 @@ Amanuensis uses one TypeScript/React codebase and produces separate Chrome, Fire
 | --- | --- | --- | --- |
 | Chrome | Chrome 148+ | MV3 service worker | `artifacts/amanuensis-chrome-<version>.zip` |
 | Firefox | Firefox 140+ on desktop | MV3 event page (`background.scripts`) | `artifacts/amanuensis-firefox-<version>.zip` and `artifacts/amanuensis-firefox-<version>-source.zip` |
-| Safari | macOS app containing a Safari web extension | Non-persistent background scripts | `artifacts/amanuensis-safari-<version>.zip` is converter input, **not** an App Store package |
+| Safari | macOS 15.0+ app containing a Safari web extension | Non-persistent background scripts | `artifacts/amanuensis-safari-<version>.zip` is converter input, **not** an App Store package |
 
 Firefox's manifest also declares Firefox for Android 142+ because Mozilla validates that separately. Android has not been tested; select desktop only in AMO until an Android test pass is performed.
 
@@ -22,7 +22,7 @@ Chrome 148 is required for the native `browser.*` namespace and promise-returnin
 - `scripts/build.mjs` creates `dist/<target>/`.
 - `scripts/package.mjs` creates ZIPs in `artifacts/`; archive contents start at `manifest.json`, not at a containing directory.
 - `scripts/safari.mjs` creates and refreshes the Safari Xcode container.
-- `safari.config.json` contains the Safari app name, bundle identifier, and project location.
+- `safari.config.json` contains the Safari app name, bundle identifier, project location, and minimum macOS deployment target.
 - `safari/` contains the native Xcode project. Generated web resources under `Amanuensis Extension/Resources/` are ignored by Git and must be refreshed with `npm run safari:sync`.
 - `assets/` contains store-listing screenshots. It is intentionally excluded from extension packages.
 
@@ -100,6 +100,7 @@ Set the Apple Developer team and signing options in Xcode, run the app, then ena
    npm test
    npm run lint
    npm run typecheck
+   npm audit
    npm run release:all
    npm run lint:firefox
    ```
@@ -156,7 +157,7 @@ The release build currently validates with zero errors and six warnings. Four `D
 
 - Join the [Apple Developer Program](https://developer.apple.com/programs/) and create the app record in [App Store Connect](https://appstoreconnect.apple.com/).
 - Confirm that `com.github.dfhoughton.Amanuensis` and `com.github.dfhoughton.Amanuensis.Extension` match the intended App Store Connect identifiers. If different identifiers are required, change `safari.config.json` before initial project creation and update the existing targets in Xcode. Bundle identifier prefix matching is case-sensitive; `scripts/safari.mjs` validates it during create and sync.
-- Set the team, signing certificate, app icon, display name, privacy details, and a tested `MACOSX_DEPLOYMENT_TARGET` in Xcode. Xcode 27.3's converter currently defaults the app project to macOS 27.2; do not overlook that default when choosing supported systems.
+- Set the team, signing certificate, app icon, display name, and privacy details in Xcode. The supported minimum is **macOS 15.0**, stored as `macosDeploymentTarget` in `safari.config.json`; project creation and every `safari:sync` apply it to all Xcode target levels so a converter's current-OS default cannot silently replace it. Changing that minimum is a support decision: test the oldest macOS/Safari combination you intend to ship before distribution.
 
 Apple packaging guide: <https://developer.apple.com/documentation/safariservices/packaging-a-web-extension-for-safari>.
 
@@ -168,7 +169,7 @@ npm run safari:sync
 open safari/Amanuensis/Amanuensis.xcodeproj
 ```
 
-`safari:sync` refreshes generated resources and sets both targets' `MARKETING_VERSION` from `dist/safari/manifest.json`. In Xcode:
+`safari:sync` refreshes generated resources, sets both targets' `MARKETING_VERSION` from `dist/safari/manifest.json`, and enforces `macosDeploymentTarget` from `safari.config.json` at every Xcode target level. In Xcode:
 
 1. Confirm both bundle identifiers and signing teams.
 2. Increment `CURRENT_PROJECT_VERSION` (the Apple build number) for both app and extension targets. Use a new, monotonically increasing build number for every upload; this is intentionally not inferred from the extension version.

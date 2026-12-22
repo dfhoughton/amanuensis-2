@@ -169,7 +169,7 @@ const AdjustableQuizHistory: React.FC<AdjustableQuizHistoryProps> = ({
   if (inQuiz)
     return (
       <Box>
-        This has been added to today's quiz but you have not yet encountered it.
+        This has been added to today&apos;s quiz but you have not yet encountered it.
       </Box>
     )
   return (
@@ -178,7 +178,7 @@ const AdjustableQuizHistory: React.FC<AdjustableQuizHistoryProps> = ({
       sx={{ width: "100%", justifyContent: "center", alignItems: "center" }}
     >
       <Button color="primary" variant="contained" onClick={handleAdd}>
-        Add to today's quiz
+        Add to today&apos;s quiz
       </Button>
     </Stack>
   )

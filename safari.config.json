@@ -1,5 +1,6 @@
 {
   "appName": "Amanuensis",
   "bundleIdentifier": "com.github.dfhoughton.Amanuensis",
+  "macosDeploymentTarget": "15.0",
   "projectLocation": "safari"
 }

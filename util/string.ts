@@ -79,9 +79,10 @@ export function normalizer(language: Language): (s: string) => string {
     const norms: [string, RegExp][] = graphemeEquivalenceClasses.map(
       ([base, equivalents]) => [
         snorm(base) ?? "",
-        regex(equivalents.map(snorm).filter((n) => n) as any as string[], {
-          flags: "u",
-        }),
+        regex(
+          equivalents.map(snorm).filter((n): n is string => Boolean(n)),
+          { flags: "u" },
+        ),
       ],
     )
     return (s: string) => {

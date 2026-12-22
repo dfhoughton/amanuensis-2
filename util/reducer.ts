@@ -365,11 +365,16 @@ export function reducer(state: AppState, action: Action): AppState {
 }
 
 export function errorHandler(dispatch: React.Dispatch<Action>, label: string) {
-  return (e: any) => {
-    // eslint-disable-line @typescript-eslint/no-explicit-any
-    console.error(label, e, e?.stack ?? new Error().stack)
-    const message = e?.message ?? (e ? `${e}` : "unknown error")
-    const messageLevel: MessageLevel = "error" as never // unclear why typescript requires this
+  return (e: unknown) => {
+    const error = typeof e === "object" && e !== null ? e : undefined
+    const stack = error && "stack" in error ? error.stack : undefined
+    console.error(label, e, stack ?? new Error().stack)
+    const message = error && "message" in error && error.message != null
+      ? String(error.message)
+      : e
+        ? String(e)
+        : "unknown error"
+    const messageLevel: MessageLevel = "error"
     const action: Action = { action: "message", message, messageLevel }
     dispatch(action)
   }

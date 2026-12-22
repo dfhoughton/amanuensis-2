@@ -464,6 +464,7 @@ export const Languages: React.FC<LanguagesProps> = ({
         dispatch={dispatch}
       />
       <EditLanguageModal
+        key={languageToEdit?.id ?? languageToEdit?.locale ?? "closed"}
         language={languageToEdit}
         setLanguage={setLanguageToEdit}
         version={version}
@@ -585,25 +586,17 @@ const EditLanguageModal: React.FC<EditLanguageModalProps> = ({
 }) => {
   // Working copy of equivalence classes, keyed by the original replacement string for identity
   type EqClass = { equivalents: string; replacement: string }
-  const [classes, setClasses] = useState<EqClass[]>([])
+  // The parent keys this modal by language, so opening another language
+  // remounts the form with fresh state instead of resetting it in an effect.
+  const [classes, setClasses] = useState<EqClass[]>(() =>
+    (language?.graphemeEquivalenceClasses ?? []).map(([base, equivs]) => ({
+      replacement: base,
+      equivalents: equivs.join(", "),
+    })),
+  )
   const [newEquivalents, setNewEquivalents] = useState("")
   const [newReplacement, setNewReplacement] = useState("")
   const [validationError, setValidationError] = useState<string | undefined>()
-
-  // Reset state when the modal opens with a new language
-  useEffect(() => {
-    if (language) {
-      setClasses(
-        (language.graphemeEquivalenceClasses ?? []).map(([base, equivs]) => ({
-          replacement: base,
-          equivalents: equivs.join(", "),
-        })),
-      )
-      setNewEquivalents("")
-      setNewReplacement("")
-      setValidationError(undefined)
-    }
-  }, [language])
 
   /**
    * Validate an equivalence class (new or edited).

@@ -5,7 +5,6 @@ import js from '@eslint/js'
 import tseslint from 'typescript-eslint'
 import reactPlugin from 'eslint-plugin-react'
 import reactHooksPlugin from 'eslint-plugin-react-hooks'
-import reactCompilerPlugin from 'eslint-plugin-react-compiler'
 
 export default tseslint.config(// Ignore patterns
 {
@@ -29,7 +28,6 @@ js.configs.recommended, // TypeScript configuration
     plugins: {
         react: reactPlugin,
         'react-hooks': reactHooksPlugin,
-        'react-compiler': reactCompilerPlugin,
     },
     languageOptions: {
         parserOptions: {
@@ -65,11 +63,8 @@ js.configs.recommended, // TypeScript configuration
         ...reactPlugin.configs.recommended.rules,
         ...reactPlugin.configs['jsx-runtime'].rules,
 
-        // React Hooks rules
-        ...reactHooksPlugin.configs.recommended.rules,
-
-        // React Compiler rules - enforces patterns compatible with React Compiler
-        'react-compiler/react-compiler': 'error',
+        // Current React Hooks rules, including compiler diagnostics
+        ...reactHooksPlugin.configs['recommended-latest'].rules,
 
         // TypeScript-specific adjustments
         '@typescript-eslint/no-explicit-any': 'warn',

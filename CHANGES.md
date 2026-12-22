@@ -8,6 +8,11 @@
 - **reproducible release packages** — target/version-checked ZIPs, Firefox source archives, and deterministic timestamps
 - **Safari packaging and deployment documentation** — Xcode resource/version synchronization plus store-specific instructions in `docs/deployment.md`
 - **Safari language-detection fallback** — bundled detection with ISO macrolanguage mappings when the native API is unavailable
+- **configured Safari minimum** — macOS 15.0 is stored in `safari.config.json` and enforced during project creation and resource synchronization
+
+### Technical
+
+- **clean development checks** — remediated ESLint and TypeScript findings, consolidated React compiler diagnostics in React Hooks, and resolved all npm dependency audit findings with verified overrides
 
 ## 2.2.0 _2026-12-21_
 
