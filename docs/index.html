@@ -163,6 +163,11 @@
       .clear {
         clear: both;
       }
+
+      /* and do override this */
+      .no-clear {
+        clear: none;
+      }
     }
 
     .side {
@@ -1340,7 +1345,7 @@
           order in which the category was created, and secondarily by identifier
           in alphabetical order.
         </p>
-        <h4>tag locales</h4>
+        <h4 class="no-clear">tag locales</h4>
         <p>
           Sometimes a particular tag will be useful for all languages. All
           languages have nouns and verbs, for instance<span class="fn">When I was in graduate school for linguistics,
@@ -1411,7 +1416,7 @@
           there are, together with some database actions, can be found on the
           configuration tab (<a href="#config-figure">the figure</a>).
         </p>
-        <h4>Dictionary</h4>
+        <h4 class="no-clear">Dictionary</h4>
         Configuration parameters for the <a href="#dictionary">dictionary</a> tab.
         <h5 id="max-similars">max similar phrases</h5>
         <p>
@@ -1421,7 +1426,7 @@
           similarity Amanuensis just shows the few most similar ones. This
           parameter controls how many are shown.
         </p>
-        <h4 id="quiz-configuration">Quiz</h4>
+        <h4 class="no-clear" id="quiz-configuration">Quiz</h4>
         Configuration parameters for the <a href="#quiz">quiz</a> tab.
         <h5 id="new-phrases">new phrases</h5>
         <p>
@@ -1448,7 +1453,7 @@
           If you find you are getting too many challenges right you may wish to tune the scheduling up; if you get too
           many wrong, you may wish to tune it down. Use this slider for that purpose.
         </p>
-        <h4>Database</h4>
+        <h4 class="no-clear">Database</h4>
         <p>
           Amanuensis saves all its data on your machine in a database. It
           doesn't call home to a central server. It doesn't store data in the
@@ -1499,7 +1504,7 @@
           existing notes. This may result in duplicate notes and tags requiring
           merging or deletion.
         </p>
-        <h4 id="languages">Languages</h4>
+        <h4 id="languages" class="no-clear">Languages</h4>
         <p>
           You do not need to use Amanuensis to study languages. You can use it
           simply as a note taking tool. Amanuensis begins configured to use only
