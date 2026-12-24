@@ -20,8 +20,7 @@
 		"type": "module"
 	},
 	"permissions": [
-		"activeTab",
-		"storage"
+		"activeTab"
 	],
 	"icons": {
 		"16": "images/oofla16.png",
